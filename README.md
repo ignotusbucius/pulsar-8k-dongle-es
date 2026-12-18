@@ -33,40 +33,54 @@ This repository contains no Pulsar firmware. `prepare_images.py` takes the offic
 
 The purpose is interoperability: getting two devices you own to work together.
 
-## Easy way: the GUI
+## How to use
 
-Download `pulsar-8k-dongle-es` from the [Releases](../../releases) page, then:
+You need the official Pulsar updater `Pulsar_Updater_v1017_v125` (dongle firmware 1.25) from Pulsar's download page. Download it first; you do not need to run it.
 
-```
-chmod +x pulsar-8k-dongle-es
-./pulsar-8k-dongle-es
-```
+### The GUI way (recommended)
 
-It is a single file for 64-bit Linux (needs glibc 2.31 or newer and an X11 or XWayland display) and walks through the same steps as below with buttons: install the access rule, pick the Pulsar updater you downloaded, flash, pair, test. The flashing code is the same as the command-line tool. The GUI was confirmed to start; its buttons were not each exercised against a dongle.
+1. Download `pulsar-8k-dongle-es` from the [Releases](../../releases) page and start it:
 
-## How to use from the command line (Linux)
+   ```
+   chmod +x pulsar-8k-dongle-es
+   ./pulsar-8k-dongle-es
+   ```
 
-1. Install the udev rule so your user can talk to the devices, then replug the dongle:
+2. Plug in the 8K dongle and press the buttons in order:
+   - **1. Install access rule** — once, asks for your admin password. Replug the dongle afterwards.
+   - **2. Choose Pulsar updater .exe** — pick the file you downloaded.
+   - **3. Flash eS timing** — about 20 seconds. Do not unplug the dongle.
+3. Unplug and replug the dongle.
+4. Put the mouse in pairing mode (wireless, hold left + wheel + right for 3–4 s until the LED blinks yellow) and press **4. Pair mouse**.
+5. Press **5. Test link** and move the mouse. It should say the link looks good.
+
+To undo everything, press **Restore stock 8K firmware** and pair again.
+
+The GUI is a single file for 64-bit Linux (glibc 2.31 or newer, X11 or XWayland). It was confirmed to start; its buttons were not each exercised against a dongle. The flashing code is the same as the manual tool below.
+
+### The manual way (command line)
+
+Needs Python 3. Clone this repository, then:
+
+1. Install the access rule and replug the dongle:
 
    ```
    sudo cp 70-pulsar.rules /etc/udev/rules.d/ && sudo udevadm control --reload
    ```
 
-2. Download Pulsar's 8K-generation updater `Pulsar_Updater_v1017_v125` (dongle firmware 1.25) from Pulsar's download page and build the images:
+2. Build the images from the updater you downloaded (the script refuses any file whose checksum it does not know):
 
    ```
    ./prepare_images.py /path/to/Pulsar_Updater_v1017_v125_T01.exe
    ```
 
-   The script refuses any file whose checksum it does not know.
-
-3. Plug in the 8K dongle and flash it (about 20 seconds, do not unplug):
+3. Flash the dongle (about 20 seconds, do not unplug):
 
    ```
    ./pulsar_dongle_flash.py --radio es
    ```
 
-4. Unplug and replug the dongle. Put the mouse in pairing mode (wireless, hold left + wheel + right for 3–4 s until the LED blinks yellow) and run:
+4. Unplug and replug the dongle. Put the mouse in pairing mode (hold left + wheel + right until it blinks yellow) and run:
 
    ```
    ./pulsar_pair.py
@@ -78,9 +92,11 @@ It is a single file for 64-bit Linux (needs glibc 2.31 or newer and an X11 or XW
    ./pulsar_rate.py
    ```
 
-To go back to stock: `./pulsar_dongle_flash.py --radio xs`, then re-pair.
+To go back to stock: `./pulsar_dongle_flash.py --radio xs`, then pair again.
 
-If a flash is interrupted, the dongle stays in bootloader mode (`484d:0002` in `lsusb`); run the flash command again.
+### If a flash is interrupted
+
+The dongle stays in bootloader mode (`484d:0002` in `lsusb`). Run the flash again, from the GUI or the command line.
 
 ## Files
 
