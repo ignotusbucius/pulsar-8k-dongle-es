@@ -1,0 +1,7 @@
+img/
+*.log
+__pycache__/
+*.exe
+dist/
+build/
+*.spec
